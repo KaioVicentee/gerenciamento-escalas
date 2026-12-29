@@ -205,8 +205,9 @@ function dashboardPage() {
 
 
                 <button
+                    type="button"
                     class="btn btn-danger"
-                    onclick="gerarPdf()">
+                    onclick="navigate('exportarPdf')">
 
                     <i class="bi bi-file-earmark-pdf"></i>
                     Gerar PDF
