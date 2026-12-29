@@ -150,7 +150,9 @@ function dashboardPage() {
                     </h5>
 
                     <div id="dashboard-alertas">
-
+                        <p class="text-muted mb-0">
+                            Carregando pendências dos checklists...
+                        </p>
                         ${renderDashboardAlertas()}
 
                     </div>
@@ -342,30 +344,124 @@ function renderDashboardEventos(eventos = []) {
 
 /*
 =================================================
-ALERTAS
+ALERTAS DOS CHECKLISTS
 =================================================
 */
 
-function renderDashboardAlertas() {
+function renderDashboardAlertas(alertas = []) {
 
-    // Mantidos temporariamente como estavam.
-    // Ainda não estão integrados com dados reais.
+    if (!alertas.length) {
 
-    const alertas = [
+        return `
+            <div class="alert alert-success mb-0">
 
-        "Não há alertas no momento."
-    
-    ];
+                <i class="bi bi-check-circle me-2"></i>
+
+                Nenhum checklist pendente encontrado.
+
+            </div>
+        `;
+
+    }
 
     return alertas.map(alerta => `
 
-        <div class="alerta-observacao mb-2">
+        <div class="alert alert-warning mb-2">
 
-            ${escaparHtmlDashboard(alerta)}
+            <div class="fw-bold">
+
+                <i class="bi bi-exclamation-triangle me-2"></i>
+
+                ${escaparHtmlDashboard(alerta.nome)}
+
+            </div>
+
+            <div class="small mt-1">
+
+                Este evento possui
+                <strong>${alerta.pendentes}</strong>
+                item(ns) pendente(s) no checklist.
+
+            </div>
 
         </div>
 
     `).join("");
+
+}
+
+
+
+
+async function carregarAlertasChecklistDashboard(eventos) {
+
+    const container = document.getElementById(
+        "dashboard-alertas"
+    );
+
+    if (!container) return;
+
+    container.innerHTML = `
+        <p class="text-muted mb-0">
+            Verificando checklists...
+        </p>
+    `;
+
+    const hoje = new Date();
+    const dataHoje = [
+        hoje.getFullYear(),
+        String(hoje.getMonth() + 1).padStart(2, "0"),
+        String(hoje.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const eventosExtras = eventos.filter(evento => {
+        const dataEvento = String(evento.data || "");
+        return (
+            evento.tipo === "extra" &&
+            eventoAtivoDashboard(evento) &&
+            /^\d{4}-\d{2}-\d{2}$/.test(dataEvento) &&
+            dataEvento >= dataHoje
+            );
+        });
+
+    const alertas = [];
+
+    for (const evento of eventosExtras) {
+
+        try {
+
+            const resposta = await carregarChecklistSheets(evento.id);
+
+            const dados = resposta.resultado ?? resposta;
+
+            const checklist = dados.checklist || [];
+
+            const pendentes = checklist.filter(item =>
+                item.status === "Pendente"
+            );
+
+            if (pendentes.length > 0) {
+
+                alertas.push({
+                    nome: evento.nome,
+                    pendentes: pendentes.length
+                });
+
+            }
+
+        } catch (erro) {
+
+            console.error(
+                "Erro ao consultar checklist:",
+                evento.nome,
+                erro
+            );
+
+        }
+
+    }
+
+    container.innerHTML = renderDashboardAlertas(alertas);
 
 }
 
@@ -561,8 +657,11 @@ async function carregarEventosDashboard() {
 
 
         container.innerHTML =
-            renderDashboardEventos(proximosEventos);
-
+            renderDashboardEventos(proximosEventos); 
+            await carregarAlertasChecklistDashboard([
+             ...eventosMes,
+            ...eventosProximoMes
+       ]);
 
         console.log(
             "EVENTOS REAIS DO DASHBOARD:",
@@ -577,24 +676,42 @@ async function carregarEventosDashboard() {
 
     } catch (erro) {
 
-        console.error(
-            "ERRO AO CARREGAR DASHBOARD:",
-            erro
-        );
+    console.error(
+        "ERRO AO CARREGAR DASHBOARD:",
+        erro
+    );
 
-        contador.textContent = "Erro";
+    // ERRO NO CONTADOR DE EVENTOS
+    contador.textContent = "Erro";
 
-        container.innerHTML = `
+    // ERRO NA LISTAGEM DE EVENTOS
+    container.innerHTML = `
+        <div class="text-danger py-3">
+            Não foi possível carregar os eventos.
+        </div>
+    `;
 
-            <div class="text-danger py-3">
+    // ERRO NO BLOCO DE ALERTAS
+    const containerAlertas = document.getElementById(
+        "dashboard-alertas"
+    );
 
-                Não foi possível carregar os eventos.
+    if (containerAlertas) {
+
+        containerAlertas.innerHTML = `
+            <div class="alert alert-danger mb-0">
+
+                <i class="bi bi-exclamation-triangle me-2"></i>
+
+                Não foi possível consultar os alertas
+                dos checklists.
 
             </div>
-
         `;
 
     }
+
+}
 
 }
 

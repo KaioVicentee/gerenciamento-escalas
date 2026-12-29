@@ -1,8 +1,4 @@
-/*
-=================================================
-EVENTOS
-=================================================
-*/
+
 
 let modeloEditandoId = null;
 
@@ -13,19 +9,10 @@ let eventosMock = [];
 let mesAgendaAtual = null;
 
 
-/*
-=================================================
-CONFIGURAÇÕES
-=================================================
-*/
+
 
 const EVENTOS_STORAGE_KEY = "agendaEventos";
 
-/*
-=================================================
-FUNÇÕES AUXILIARES
-=================================================
-*/
 
 function gerarIdEvento() {
     return Date.now() +
@@ -87,11 +74,7 @@ function avisarEvento(mensagem) {
 
 }
 
-/*
-=================================================
-PAGE
-=================================================
-*/
+
 
 function eventosPage() {
 
@@ -220,11 +203,7 @@ function eventosPage() {
 
 }
 
-/*
-=================================================
-INICIALIZAÇÃO
-=================================================
-*/
+
 
 async function initEventos() {
 
@@ -255,11 +234,7 @@ async function initEventos() {
 
 }
 
-/*
-=================================================
-CARREGAR MODELOS DO GOOGLE SHEETS
-=================================================
-*/
+
 
 async function carregarModelosEventos() {
 
@@ -328,11 +303,7 @@ async function carregarModelosEventos() {
 
 }
 
-/*
-=================================================
-RENDERIZAR MODELOS
-=================================================
-*/
+
 
 function renderModelosEventos() {
 
@@ -401,11 +372,7 @@ function renderModelosEventos() {
 
 }
 
-/*
-=================================================
-MODAL MODELO
-=================================================
-*/
+
 
 function renderModalModeloEvento() {
 
@@ -493,11 +460,7 @@ function renderModalModeloEvento() {
 
 }
 
-/*
-=================================================
-NOVO MODELO
-=================================================
-*/
+
 
 function abrirModalModeloEvento() {
 
@@ -519,11 +482,7 @@ function abrirModalModeloEvento() {
 
 }
 
-/*
-=================================================
-EDITAR MODELO
-=================================================
-*/
+
 
 function editarModeloEvento(id) {
 
@@ -559,11 +518,7 @@ function editarModeloEvento(id) {
 
 }
 
-/*
-=================================================
-SALVAR MODELO
-=================================================
-*/
+
 
 async function salvarModeloEvento() {
 
@@ -675,11 +630,7 @@ async function salvarModeloEvento() {
 
 }
 
-/*
-=================================================
-EXCLUIR MODELO
-=================================================
-*/
+
 
 async function excluirModeloEvento(id) {
 
@@ -709,7 +660,7 @@ async function excluirModeloEvento(id) {
 
     try {
 
-        // Ativar indicador de carregamento
+        
         botoes.forEach(botao => {
 
             botao.disabled = true;
@@ -726,7 +677,7 @@ async function excluirModeloEvento(id) {
 
         });
 
-        // Excluir no Google Sheets
+        
         const resposta = await excluirModeloSheets(id);
 
         if (!resposta || resposta.success !== true) {
@@ -738,15 +689,15 @@ async function excluirModeloEvento(id) {
 
         }
 
-        // Atualizar modelos
+        
         modelosEventos = await carregarModelos();
 
-        // Atualizar interface
+        
         renderModelosEventos();
 
         atualizarSelectModelos();
 
-        // Confirmar sucesso
+        
         notificarEvento(
             "✅ Modelo excluído com sucesso!",
             "success"
@@ -782,11 +733,7 @@ async function excluirModeloEvento(id) {
 
 }
 
-/*
-=================================================
-ATUALIZAR SELECT DE MODELOS
-=================================================
-*/
+
 
 function atualizarSelectModelos() {
 
@@ -815,11 +762,7 @@ function atualizarSelectModelos() {
 
 }
 
-/*
-=================================================
-MODAL ADICIONAR EVENTO
-=================================================
-*/
+
 
 function renderModalAdicionarEvento() {
 
@@ -924,11 +867,7 @@ function renderModalAdicionarEvento() {
 
 }
 
-/*
-=================================================
-ABRIR ADICIONAR EVENTO
-=================================================
-*/
+
 
 function abrirModalNovoEventoAgenda() {
 
@@ -989,11 +928,7 @@ function carregamentoBotaoEvento(botao, carregando) {
 
 }
 
-/*
-=================================================
-SALVAR EVENTO EXTRA
-=================================================
-*/
+
 
 async function salvarEventoExtra() {
 
@@ -1041,11 +976,7 @@ async function salvarEventoExtra() {
 
     const mes = mesCampo.value;
 
-    /*
-    =============================================
-    VALIDAÇÕES
-    =============================================
-    */
+  
 
     if (!modeloId || !data || !horario || !mes) {
 
@@ -1069,11 +1000,7 @@ async function salvarEventoExtra() {
 
     if (botao.disabled) return;
 
-    /*
-    =============================================
-    SALVAR NO GOOGLE SHEETS
-    =============================================
-    */
+  
 
     try {
 
@@ -1109,19 +1036,11 @@ async function salvarEventoExtra() {
             resposta
         );
 
-        /*
-        =========================================
-        ATUALIZAR AGENDA
-        =========================================
-        */
+      
 
         await carregarAgendaMes(mes);
 
-        /*
-        =========================================
-        FECHAR MODAL
-        =========================================
-        */
+      
 
         const modalElement = document.getElementById(
             "modalAdicionarEvento"
@@ -1135,11 +1054,7 @@ async function salvarEventoExtra() {
 
         }
 
-        /*
-        =========================================
-        LIMPAR CAMPOS
-        =========================================
-        */
+      
 
         modeloCampo.value = "";
 
@@ -1173,11 +1088,7 @@ async function salvarEventoExtra() {
 }
 
 
-/*
-=================================================
-GERAR AGENDA MENSAL
-=================================================
-*/
+
 
 async function gerarAgendaMes() {
 
@@ -1236,11 +1147,7 @@ async function gerarAgendaMes() {
 
 }
 
-/*
-=================================================
-GERADOR DE EVENTOS FIXOS
-=================================================
-*/
+
 
 function gerarEventosDiaSemana(
     ano,
@@ -1378,8 +1285,22 @@ function renderAgendaMensal() {
 
                 </div>
 
-                <div class="col-md-3 text-end">
+                
 
+                <div class="col-md-3 text-end">
+                    ${evento.tipo === "extra" ? `
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success"
+                        onclick="abrirChecklistEvento(${Number(evento.id)})"
+                        title="Checklist">
+
+                        <i class="bi bi-list-check"></i>
+                        Checklist
+
+                    </button>
+                    ` : ""}
+                    
                     <button
                         class="btn btn-warning btn-sm me-1"
                         onclick="editarEventoAgenda(${evento.id})"
@@ -1531,11 +1452,7 @@ function renderModalEditarEvento() {
 
 }
 
-/*
-=================================================
-EDITAR OCORRÊNCIA
-=================================================
-*/
+
 
 function editarEventoAgenda(id) {
 

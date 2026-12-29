@@ -225,7 +225,7 @@ function escalasPage() {
                 <button
                     type="button"
                     class="btn btn-danger"
-                    onclick="gerarPdf()">
+                     onclick="navigate('exportarPdf')">
 
                     <i class="bi bi-file-earmark-pdf me-1"></i>
                     Gerar PDF
