@@ -449,3 +449,15 @@ function esconderLoading() {
         "default";
 
 }
+
+
+
+function abrirMenuMobile() {
+
+    const sidebar = document.querySelector(".sidebar");
+
+    if (!sidebar) return;
+
+    sidebar.classList.add("show");
+
+}

@@ -1,5 +1,5 @@
 const API_URL =
-    "https://script.google.com/macros/s/AKfycbxQc59vvkcZotDrVgblBzX3orhO3qDB27HKlEt4waneM9SJxR4G83Zn4ImAlk88fCzd/exec";
+    "https://script.google.com/macros/s/AKfycbz694EP17Crw2PbvDWKDfvZQK3YpJtJsWTnONRqo83qaMRqpESK64z3e24NeYsIMh4f/exec";
 
 async function carregarModelos() {
 
@@ -377,4 +377,90 @@ async function salvarEscalaSheetsAPI(dados) {
     }
 
     return confirmado;
+}
+
+async function carregarChecklistSheets(eventoId) {
+
+    const url =
+        `${API_URL}?action=checklistEvento&eventoId=${encodeURIComponent(eventoId)}`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Erro ao consultar checklist.");
+    }
+
+    const dados = await response.json();
+
+    if (dados.success === false) {
+        throw new Error(
+            dados.message || "Erro ao carregar checklist."
+        );
+    }
+
+    return dados;
+}
+
+
+
+async function salvarChecklistSheets(dados) {
+
+    const response = await fetch(API_URL, {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+
+        body: JSON.stringify({
+
+            action: "salvarChecklistEvento",
+
+            dados: dados
+
+        })
+
+    });
+
+    if (!response.ok) {
+        throw new Error("Erro ao salvar checklist.");
+    }
+
+    const resultado = await response.json();
+
+    if (resultado.success === false) {
+        throw new Error(
+            resultado.message || "Erro ao salvar checklist."
+        );
+    }
+
+    return resultado;
+}
+
+/*
+==========================================
+CARREGAR PORTEIROS DO GOOGLE SHEETS
+==========================================
+*/
+
+async function carregarPorteirosSheets() {
+
+    const resposta = await fetch(
+        `${API_URL}?action=porteiros`
+    );
+
+    if (!resposta.ok) {
+        throw new Error("Erro ao carregar porteiros.");
+    }
+
+    const dados = await resposta.json();
+
+    if (!Array.isArray(dados)) {
+        throw new Error(
+            dados.message || "Resposta inválida ao carregar porteiros."
+        );
+    }
+
+    return dados;
 }

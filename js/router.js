@@ -34,6 +34,10 @@ const routes = {
     agendaTelefonica: {
     title: "Agenda Telefônica",
     render: agendaTelefonicaPage
+},
+exportarPdf: {
+    title: "Exportar PDF",
+    render: exportarPdfPage
 }
 
 };
@@ -82,6 +86,10 @@ function navigate(page) {
     break;
         
     case "agendaTelefonica":
+    break;
+
+    case "exportarPdf":
+    initExportarPdf();
     break;
 
 }
